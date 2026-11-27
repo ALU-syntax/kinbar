@@ -22,6 +22,14 @@ if let i = CommandLine.arguments.firstIndex(of: "--focus"), i + 1 < CommandLine.
     RunLoop.main.run()
 }
 
+// `Kinbar --post open|close` opens or closes the Touch Bar session list of a running Kinbar.
+if let i = CommandLine.arguments.firstIndex(of: "--post"), i + 1 < CommandLine.arguments.count {
+    let name = CommandLine.arguments[i + 1] == "close" ? Kinbar.closeNotification : Kinbar.openNotification
+    DistributedNotificationCenter.default().postNotificationName(.init(name), object: nil, userInfo: nil,
+                                                                 deliverImmediately: true)
+    exit(0)
+}
+
 let app = NSApplication.shared
 
 // `Kinbar --dump-menu` builds the real status menu once and prints its items.

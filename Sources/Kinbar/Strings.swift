@@ -5,6 +5,7 @@ enum Strings {
     static let appTagline = "Kinbar — pixel pets that keep an eye on your Claude Code sessions"
     static let noSessions = "No active Claude Code sessions"
     static let quit = "Quit Kinbar"
+    static let clearDone = "Mark all as seen"
 
     static func status(_ state: DisplayState) -> String {
         switch state {
