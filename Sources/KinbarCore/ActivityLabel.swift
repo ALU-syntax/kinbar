@@ -16,18 +16,18 @@ public enum ActivityLabel {
         case "Bash":
             let description = string("description")
             text = description.isEmpty ? "$ " + string("command") : description
-        case "Read": text = "Read " + basename("file_path")
-        case "Edit", "MultiEdit": text = "Edit " + basename("file_path")
-        case "Write": text = "Write " + basename("file_path")
-        case "NotebookEdit": text = "Edit " + basename("notebook_path")
-        case "Grep": text = "Search \"\(string("pattern"))\""
-        case "Glob": text = "Search " + string("pattern")
-        case "WebFetch": text = "Open " + (URL(string: string("url"))?.host ?? "web page")
-        case "WebSearch": text = "Web: " + string("query")
-        case "Agent", "Task": text = "Agent: " + string("description")
-        case "TodoWrite", "TaskCreate", "TaskUpdate": text = "Update todos"
-        case "Skill": text = "Skill " + string("skill")
-        case "AskUserQuestion": text = "Asking you"
+        case "Read": text = L("activity.read", "Read %@", basename("file_path"))
+        case "Edit", "MultiEdit": text = L("activity.edit", "Edit %@", basename("file_path"))
+        case "Write": text = L("activity.write", "Write %@", basename("file_path"))
+        case "NotebookEdit": text = L("activity.edit", "Edit %@", basename("notebook_path"))
+        case "Grep": text = L("activity.searchText", "Search \"%@\"", string("pattern"))
+        case "Glob": text = L("activity.searchFiles", "Search %@", string("pattern"))
+        case "WebFetch": text = L("activity.open", "Open %@", URL(string: string("url"))?.host ?? L("activity.webPage", "web page"))
+        case "WebSearch": text = L("activity.webSearch", "Web: %@", string("query"))
+        case "Agent", "Task": text = L("activity.agent", "Agent: %@", string("description"))
+        case "TodoWrite", "TaskCreate", "TaskUpdate": text = L("activity.todos", "Update todos")
+        case "Skill": text = L("activity.skill", "Skill %@", string("skill"))
+        case "AskUserQuestion": text = L("activity.asking", "Asking you")
         default:
             if tool.hasPrefix("mcp__") {
                 let parts = tool.components(separatedBy: "__")

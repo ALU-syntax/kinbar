@@ -1,0 +1,37 @@
+/* Kinbar — Bahasa Indonesia. */
+
+"app.tagline" = "Kinbar — hewan piksel yang mengawasi sesi Claude Code kamu";
+
+/* Menu bar */
+"menu.noSessions" = "Tidak ada sesi Claude Code aktif";
+"menu.quit" = "Keluar dari Kinbar";
+"menu.avatar" = "Avatar";
+
+/* Touch Bar */
+"touchbar.clearDone" = "Tandai semua sudah dilihat";
+
+/* Status sesi */
+"status.working" = "Bekerja…";
+"status.waiting" = "Butuh input";
+"status.error" = "Galat";
+"status.done" = "Selesai";
+"status.idle" = "Istirahat";
+
+/* Aktivitas live (singkat: kartu memuat sekitar 30 karakter). %@ = nama file, pola, host, … */
+"activity.thinking" = "Berpikir…";
+"activity.permission" = "Izin: %@";
+"activity.needsPermission" = "Butuh izin";
+"activity.error" = "Galat: %@";
+"activity.failed" = "gagal";
+"activity.read" = "Baca %@";
+"activity.edit" = "Edit %@";
+"activity.write" = "Tulis %@";
+"activity.searchText" = "Cari \"%@\"";
+"activity.searchFiles" = "Cari %@";
+"activity.open" = "Buka %@";
+"activity.webPage" = "halaman web";
+"activity.webSearch" = "Web: %@";
+"activity.agent" = "Agen: %@";
+"activity.todos" = "Perbarui todo";
+"activity.skill" = "Skill %@";
+"activity.asking" = "Bertanya ke kamu";

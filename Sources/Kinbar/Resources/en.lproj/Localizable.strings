@@ -1,0 +1,37 @@
+/* Kinbar — English (base). Keep keys in sync with id.lproj; KinbarCoreTests checks this. */
+
+"app.tagline" = "Kinbar — pixel pets that keep an eye on your Claude Code sessions";
+
+/* Menu bar */
+"menu.noSessions" = "No active Claude Code sessions";
+"menu.quit" = "Quit Kinbar";
+"menu.avatar" = "Avatar";
+
+/* Touch Bar */
+"touchbar.clearDone" = "Mark all as seen";
+
+/* Session status */
+"status.working" = "Working…";
+"status.waiting" = "Needs input";
+"status.error" = "Error";
+"status.done" = "Done";
+"status.idle" = "Idle";
+
+/* Live activity (kept short: cards show about 30 characters). %@ is a file name, pattern, host, … */
+"activity.thinking" = "Thinking…";
+"activity.permission" = "Permission: %@";
+"activity.needsPermission" = "Needs permission";
+"activity.error" = "Error: %@";
+"activity.failed" = "failed";
+"activity.read" = "Read %@";
+"activity.edit" = "Edit %@";
+"activity.write" = "Write %@";
+"activity.searchText" = "Search \"%@\"";
+"activity.searchFiles" = "Search %@";
+"activity.open" = "Open %@";
+"activity.webPage" = "web page";
+"activity.webSearch" = "Web: %@";
+"activity.agent" = "Agent: %@";
+"activity.todos" = "Update todos";
+"activity.skill" = "Skill %@";
+"activity.asking" = "Asking you";

@@ -23,8 +23,8 @@ enum Avatar {
         return PetImageCache.shared.image(sprite, pose: pose, tick: tick, height: height)
     }
 
-    /// Pet name in the user's preferred language when the pet provides one.
+    /// Pet name in the UI language when the pet provides a translation.
     static func displayName(_ pet: PetSprite) -> String {
-        pet.displayName(language: Locale.preferredLanguages.first.map { String($0.prefix(2)) })
+        pet.displayName(language: L10n.language)
     }
 }

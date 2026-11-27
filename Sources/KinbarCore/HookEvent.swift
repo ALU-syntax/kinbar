@@ -17,7 +17,7 @@ public enum HookEvent {
         "Notification", "Stop", "StopFailure", "SessionStart", "SessionEnd",
     ]
 
-    public static let thinking = "Thinking…"
+    public static var thinking: String { L("activity.thinking", "Thinking…") }
 
     /// Returns `nil` for events that do not change the status (e.g. an `idle_prompt` notification).
     public static func interpret(event: String, payload: [String: Any]) -> Interpretation? {
@@ -29,14 +29,15 @@ public enum HookEvent {
         case "PreToolUse":
             return Interpretation(.working, ActivityLabel.describe(tool: tool, input: input))
         case "PermissionRequest":
-            return Interpretation(.waiting, ActivityLabel.shorten("Permission: " + ActivityLabel.describe(tool: tool, input: input)))
+            return Interpretation(.waiting, ActivityLabel.shorten(L("activity.permission", "Permission: %@",
+                                                                  ActivityLabel.describe(tool: tool, input: input))))
         case "Notification":
             let type = payload["notification_type"] as? String ?? ""
             let message = payload["message"] as? String ?? ""
             guard type == "permission_prompt" || message.localizedCaseInsensitiveContains("permission") else {
                 return nil
             }
-            return Interpretation(.waiting, ActivityLabel.shorten(message.isEmpty ? "Needs permission" : message))
+            return Interpretation(.waiting, ActivityLabel.shorten(message.isEmpty ? L("activity.needsPermission", "Needs permission") : message))
         case "Stop", "SessionStart":
             return Interpretation(.idle)
         case "StopFailure":
@@ -44,10 +45,10 @@ public enum HookEvent {
             let error: String
             switch payload["error"] {
             case let s as String where !s.isEmpty: error = s
-            case let d as [String: Any]: error = (d["message"] as? String) ?? (d["type"] as? String) ?? "failed"
-            default: error = (payload["error_details"] as? String) ?? "failed"
+            case let d as [String: Any]: error = (d["message"] as? String) ?? (d["type"] as? String) ?? L("activity.failed", "failed")
+            default: error = (payload["error_details"] as? String) ?? L("activity.failed", "failed")
             }
-            return Interpretation(.error, ActivityLabel.shorten("Error: " + error))
+            return Interpretation(.error, ActivityLabel.shorten(L("activity.error", "Error: %@", error)))
         default:
             return nil
         }

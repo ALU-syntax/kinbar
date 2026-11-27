@@ -1,6 +1,7 @@
 import AppKit
 import KinbarCore
 
+L10n.install()
 let environment = ProcessInfo.processInfo.environment
 let store = SessionStore(stateDirectory: environment["KINBAR_STATE_DIR"].map { URL(fileURLWithPath: $0) })
 

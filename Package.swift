@@ -16,7 +16,7 @@ let package = Package(
         // Data-driven pixel pet engine; pets live in Resources/pets/*.json.
         .target(name: "KinbarPets", dependencies: ["KinbarCore"], resources: [.copy("Resources/pets")]),
         // The menu bar + Touch Bar app.
-        .executableTarget(name: "Kinbar", dependencies: ["KinbarCore", "KinbarPets"]),
+        .executableTarget(name: "Kinbar", dependencies: ["KinbarCore", "KinbarPets"], resources: [.process("Resources")]),
         // Renders sprite sheet PNGs for previews: `swift run kinbar-sprites`.
         .executableTarget(name: "kinbar-sprites", dependencies: ["KinbarCore", "KinbarPets"]),
         .testTarget(name: "KinbarCoreTests", dependencies: ["KinbarCore"], resources: [.copy("Fixtures")]),
