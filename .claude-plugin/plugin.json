@@ -1,0 +1,20 @@
+{
+  "name": "kinbar",
+  "displayName": "Kinbar",
+  "version": "0.1.0",
+  "description": "Feeds the Kinbar menu bar and Touch Bar app with the live status of your Claude Code sessions. Writes only to ~/.claude/kinbar/, no network.",
+  "author": {
+    "name": "Ardian Iqbal",
+    "url": "https://github.com/ALU-syntax"
+  },
+  "homepage": "https://github.com/ALU-syntax/kinbar",
+  "repository": "https://github.com/ALU-syntax/kinbar",
+  "license": "MIT",
+  "keywords": [
+    "touch-bar",
+    "menu-bar",
+    "status",
+    "macos",
+    "sessions"
+  ]
+}

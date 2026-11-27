@@ -1,0 +1,18 @@
+{
+  "name": "kinbar",
+  "description": "Kinbar \u2014 pixel pets that keep an eye on your Claude Code sessions",
+  "owner": {
+    "name": "Ardian Iqbal",
+    "url": "https://github.com/ALU-syntax"
+  },
+  "plugins": [
+    {
+      "name": "kinbar",
+      "source": "./",
+      "description": "Feeds the Kinbar menu bar and Touch Bar app with the live status of your Claude Code sessions. Writes only to ~/.claude/kinbar/, no network.",
+      "version": "0.1.0",
+      "license": "MIT",
+      "homepage": "https://github.com/ALU-syntax/kinbar"
+    }
+  ]
+}

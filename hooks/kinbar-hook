@@ -1,0 +1,63 @@
+#!/bin/sh
+# Kinbar hook for Claude Code.
+#
+# Claude Code runs this on every subscribed event with the event payload (JSON) on stdin.
+# It records the last event per session in ~/.claude/kinbar/ for the Kinbar app to read:
+#   <session_id>.json  {"ts":<epoch>,"event":"<event>","payload":<raw payload>}
+#   <session_id>.proc  "<pid> <tty>" of the claude process (looked up once per session)
+#   <session_id>.turn  epoch seconds when the current turn started (UserPromptSubmit)
+#
+# It never blocks Claude: no jq, no network, no output, and it always exits 0.
+
+# Hook stdout can become model context (UserPromptSubmit, SessionStart): stay silent.
+exec >/dev/null 2>&1
+
+dir="$HOME/.claude/kinbar"
+mkdir -p "$dir" 2>/dev/null || exit 0
+payload=$(cat)
+
+# First occurrence of a top-level string field. (The payload may contain nested objects
+# with the same key, e.g. MCP tool input, but Claude Code writes common fields first.)
+field() {
+  printf '%s' "$payload" | grep -o "\"$1\"[[:space:]]*:[[:space:]]*\"[^\"]*\"" 2>/dev/null \
+    | head -n 1 | sed 's/.*"\([^"]*\)"$/\1/'
+}
+
+sid=$(field session_id)
+case "$sid" in ''|*/*|.*) exit 0 ;; esac
+event=$(field hook_event_name)
+base="$dir/$sid"
+
+if [ "$event" = "SessionEnd" ]; then
+  rm -f "$base.json" "$base.proc" "$base.turn"
+  exit 0
+fi
+
+# PID + TTY of the claude process, once per session: walk up the process tree.
+if [ ! -s "$base.proc" ]; then
+  p=$PPID
+  while [ -n "$p" ] && [ "$p" -gt 1 ] 2>/dev/null; do
+    args=$(ps -o args= -p "$p" 2>/dev/null)
+    case "$args" in
+      # Skip our own hook process (matched by path, not substring).
+      kinbar-hook|kinbar-hook\ *|*/kinbar-hook|*/kinbar-hook\ *) ;;
+      claude|claude\ *|*/claude|*/claude\ *|*/claude/versions/*)
+        tty=$(ps -o tty= -p "$p" 2>/dev/null | tr -d ' ')
+        printf '%s %s\n' "$p" "${tty:-??}" > "$base.proc" 2>/dev/null
+        break ;;
+    esac
+    p=$(ps -o ppid= -p "$p" 2>/dev/null | tr -d ' ')
+  done
+fi
+
+# Start of the turn, for "working for 3m".
+[ "$event" = "UserPromptSubmit" ] && date +%s > "$base.turn" 2>/dev/null
+
+# Atomic write: temp file in the same directory, then rename.
+tmp="$dir/.$sid.$$"
+if printf '{"ts":%s,"event":"%s","payload":%s}\n' "$(date +%s)" "$event" "$payload" > "$tmp" 2>/dev/null; then
+  mv -f "$tmp" "$base.json" 2>/dev/null || rm -f "$tmp"
+else
+  rm -f "$tmp"
+fi
+exit 0
