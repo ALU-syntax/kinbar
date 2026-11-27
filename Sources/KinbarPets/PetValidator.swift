@@ -74,12 +74,36 @@ public enum PetValidator {
         check(e.exclaim.x + c.offsetX + 1.2 <= c.width, "effects.exclaim is too close to the right edge")
         check(e.dots.x + c.offsetX + 5 <= c.width, "effects.dots needs room for three dots")
         check(e.z.x + c.offsetX + 4.5 <= c.width, "effects.z needs room to float right (4.5 px incl. stroke)")
+        check(e.z.y + c.offsetY - 4.3 >= 0, "effects.z needs room to float up (4.3 px incl. stroke)")
+        check(e.smoke.y + c.offsetY - 3.3 >= 0, "effects.smoke needs room above it (3.3 px)")
+        for (i, q) in e.sparkles.enumerated() {
+            let x = q.x + c.offsetX, y = q.y + c.offsetY
+            check(x - 1.6 >= 0 && x + 1.6 <= c.width && y - 1.6 >= 0,
+                  "effects.sparkles[\(i)] needs 1.6 px of room around it")
+        }
 
         for key in s.accessories?.onTop ?? [] {
             check(s.palette[key] != nil, "accessories.onTop lists \"\(key)\", which is not in the palette")
         }
         if let t = s.tail {
-            check(t.color.resolve(in: s.palette) != nil, "tail.color refers to an unknown palette key")
+            func known(_ ref: ColorRef?, _ name: String) {
+                check(ref?.resolve(in: s.palette) != nil, "tail.\(name) is missing or refers to an unknown palette key")
+            }
+            switch t.style {
+            case .rope:
+                known(t.color, "color")
+                check(t.tipUp != nil && t.tipDown != nil && t.tipRest != nil && t.tipSleep != nil,
+                      "a rope tail needs tipUp, tipDown, tipRest and tipSleep")
+            case .fluffy:
+                known(t.outline, "outline")
+                known(t.fill, "fill")
+                check(t.tip != nil && t.swing != nil && t.control != nil && t.sleepTip != nil && t.sleepControl != nil,
+                      "a fluffy tail needs tip, swing, control, sleepTip and sleepControl")
+            }
+        }
+        if let w = s.whiskers {
+            check(w.width > 0, "whiskers.width must be positive")
+            check(w.lines.allSatisfy { $0.count == 2 }, "each whisker is [[x1, y1], [x2, y2]]")
         }
         return out
     }

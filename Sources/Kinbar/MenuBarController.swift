@@ -1,10 +1,13 @@
 import AppKit
 import KinbarCore
+import KinbarPets
 
 /// The status item and its menu. Fully usable on Macs without a Touch Bar.
 final class MenuBarController: NSObject, NSMenuDelegate {
     private let store: SessionStore
     private let focus: (String) -> Void
+    /// Called after the user picks another avatar (card widths change).
+    var avatarChanged: (() -> Void)?
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private var lastTitle: String?
     private var lastImage: NSImage?
@@ -60,7 +63,29 @@ final class MenuBarController: NSObject, NSMenuDelegate {
             menu.addItem(NSMenuItem(title: Strings.noSessions, action: nil, keyEquivalent: ""))
         }
         menu.addItem(.separator())
+        let avatars = NSMenu()
+        for pet in Avatar.library.pets {
+            let item = NSMenuItem(title: Avatar.displayName(pet), action: #selector(pickAvatar(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = pet.id
+            item.state = pet.id == Avatar.currentId ? .on : .off
+            item.image = Avatar.library.pet(id: pet.id).map {
+                PetImageCache.shared.image($0, pose: .sleeping, tick: 0, height: 16)
+            }
+            avatars.addItem(item)
+        }
+        let avatarItem = NSMenuItem(title: Strings.avatar, action: nil, keyEquivalent: "")
+        avatarItem.submenu = avatars
+        menu.addItem(avatarItem)
+        menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: Strings.quit, action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+    }
+
+    @objc private func pickAvatar(_ item: NSMenuItem) {
+        guard let id = item.representedObject as? String, id != Avatar.currentId else { return }
+        Avatar.currentId = id
+        lastImage = nil
+        avatarChanged?()
     }
 
     @objc private func pickSession(_ item: NSMenuItem) {

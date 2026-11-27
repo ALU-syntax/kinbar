@@ -5,7 +5,7 @@ import KinbarCore
 ///
 /// The body is filled with one `NSBezierPath` per palette color (the union of that color's
 /// pixels), never pixel by pixel: separate rects leave hairline seams between pixels.
-/// Draw order: tail → legs → body → accessory (+ `onTop` keys again) → eyes → effects.
+/// Draw order: tail → legs → body → accessory (+ `onTop` keys again) → eyes → whiskers → effects.
 public enum PetRenderer {
     /// Animation frame for a pose, from the app's 80 ms tick.
     public static func frameIndex(_ pose: Pose, tick: Int) -> Int {
@@ -71,6 +71,13 @@ public enum PetRenderer {
             c.setStroke(); path.stroke()
         }
         func line(_ pts: [(CGFloat, CGFloat)], _ c: NSColor, _ w: CGFloat) { stroke(pts.map { pt($0.0, $0.1) }, c, w) }
+        func curve(_ a: Point, _ c1: Point, _ b: Point, _ c: NSColor, _ w: CGFloat) {
+            let path = NSBezierPath()
+            path.move(to: pt(a))
+            path.curve(to: pt(b), controlPoint1: pt(c1), controlPoint2: pt(c1))
+            path.lineWidth = w * p; path.lineCapStyle = .round
+            c.setStroke(); path.stroke()
+        }
         func sparkle(_ q: Point, _ s: CGFloat, _ c: NSColor) {
             let x = CGFloat(q.x), y = CGFloat(q.y)
             line([(x - s, y), (x + s, y)], c, 0.5); line([(x, y - s), (x, y + s)], c, 0.5)
@@ -218,10 +225,22 @@ public enum PetRenderer {
         if let tail = sp.tail {
             switch tail.style {
             case .rope:
-                let tip = tailDown ? tail.tipSleep : wag > 0 ? tail.tipUp : wag < 0 ? tail.tipDown : tail.tipRest
-                let c = color(tail.color)
-                stroke([pt(tail.base), pt(tip)], c, 0.55)
-                oval(CGFloat(tip.x) - 0.5, CGFloat(tip.y) - 0.5, 1.0, 1.0, c)
+                if let tip = tailDown ? tail.tipSleep : wag > 0 ? tail.tipUp : wag < 0 ? tail.tipDown : tail.tipRest,
+                   let ref = tail.color {
+                    let c = color(ref)
+                    stroke([pt(tail.base), pt(tip)], c, 0.55)
+                    oval(CGFloat(tip.x) - 0.5, CGFloat(tip.y) - 0.5, 1.0, 1.0, c)
+                }
+            case .fluffy:
+                if let tip0 = tail.tip, let swing = tail.swing, let control = tail.control,
+                   let sleepTip = tail.sleepTip, let sleepControl = tail.sleepControl,
+                   let outline = tail.outline, let fill = tail.fill {
+                    let w = Double(wag)
+                    let tip = tailDown ? sleepTip : Point(tip0.x + w * swing.x, tip0.y + abs(w) * swing.y)
+                    let ctrl = tailDown ? sleepControl : control
+                    curve(tail.base, ctrl, tip, color(outline), 1.9)
+                    curve(tail.base, ctrl, tip, color(fill), 1.25)
+                }
             }
         }
 
@@ -261,9 +280,15 @@ public enum PetRenderer {
             let ex = CGFloat(e.x), ey = CGFloat(e.y)
             switch eye {
             case .open(let look):
-                box(ex, ey, 2, 2, ink)
-                box(ex + 0.25 + look, ey + 0.25, 0.7, 0.7, .white)
-                box(ex + 1.25 + look * 0.5, ey + 1.2, 0.4, 0.4, NSColor(white: 1, alpha: 0.8))
+                if let iris = sp.iris {
+                    box(ex, ey, 2, 2, color(iris))
+                    box(ex + 0.72 + look, ey + 0.15, 0.56, 1.7, ink)        // slit pupil
+                    box(ex + 0.18, ey + 0.2, 0.55, 0.55, .white)            // glint
+                } else {
+                    box(ex, ey, 2, 2, ink)
+                    box(ex + 0.25 + look, ey + 0.25, 0.7, 0.7, .white)
+                    box(ex + 1.25 + look * 0.5, ey + 1.2, 0.4, 0.4, NSColor(white: 1, alpha: 0.8))
+                }
             case .closed:
                 line([(ex - 0.1, ey + 1.0), (ex + 1.0, ey + 1.5), (ex + 2.1, ey + 1.0)], ink, 0.5)
             case .happy:
@@ -274,7 +299,13 @@ public enum PetRenderer {
             }
         }
 
-        // 6. Effects.
+        // 6. Whiskers.
+        if let w = sp.whiskers {
+            let c = color(w.color)
+            for segment in w.lines where segment.count == 2 { stroke([pt(segment[0]), pt(segment[1])], c, CGFloat(w.width)) }
+        }
+
+        // 7. Effects.
         effects.forEach { $0() }
     }
 }

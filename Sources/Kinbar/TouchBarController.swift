@@ -76,6 +76,13 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
         }
     }
 
+    /// The avatar's aspect ratio changed: rebuild cards and redraw the button.
+    func avatarChanged() {
+        lastTrayImage = nil
+        rebuildCardsIfNeeded(force: true)
+        render(tick: 0)
+    }
+
     /// Blinks the Control Strip button for 4 seconds (green: finished, red: needs input).
     func flash(needsInput: Bool) {
         flashColor = needsInput ? Look.waitFlash : Look.doneBezelFlash

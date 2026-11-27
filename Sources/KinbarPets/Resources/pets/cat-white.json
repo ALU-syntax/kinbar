@@ -1,0 +1,59 @@
+{
+  "id": "cat-white",
+  "name": "White cat",
+  "localizedNames": { "id": "Kucing putih" },
+  "sortOrder": 30,
+  "map": [
+    "..G..............G..",
+    "..GG............GG..",
+    "..GPG..........GPG..",
+    "..GPWGGGGGGGGGGWPG..",
+    ".GWWWWWWWWWWWWWWWWG.",
+    ".GWWWEEWWWWWWEEWWWG.",
+    ".GWWWEEWWWWWWEEWWWG.",
+    ".GWWKKWWWNNWWWKKWWG.",
+    ".GWWWWWWDWWDWWWWWWG.",
+    "..GWWWWWWDDWWWWWWG..",
+    "...GGWWWWWWWWWWGG...",
+    "....GWWWWWWWWWWG...."
+  ],
+  "palette": {
+    "W": [0.97, 0.97, 0.98],
+    "G": [0.78, 0.80, 0.85],
+    "P": [0.97, 0.69, 0.76],
+    "N": [0.96, 0.56, 0.65],
+    "K": [0.99, 0.72, 0.78, 0.85],
+    "D": [0.38, 0.36, 0.42]
+  },
+  "order": ["W", "G", "P", "N", "K", "D"],
+  "canvas": { "width": 26, "height": 17.5, "offsetX": 3, "offsetY": 4.2 },
+  "legs": { "x": [4.6, 7.4, 10.6, 13.4], "top": 11.4, "length": 1.6, "color": [0.95, 0.95, 0.97], "pad": "P" },
+  "effects": {
+    "exclaim": [9.4, -1.4],
+    "dots": [7.5, -0.6],
+    "z": [18.2, 0.6],
+    "smoke": [9.5, 0.4],
+    "sparkles": [[-1.2, 3.0], [21.2, 0.0], [3.0, -2.2], [21.2, 9.5]]
+  },
+  "tail": {
+    "style": "fluffy",
+    "base": [15.6, 11.4],
+    "outline": "G",
+    "fill": "W",
+    "tip": [19.8, 6.2],
+    "swing": [0.9, 0.4],
+    "control": [20.2, 11.8],
+    "sleepTip": [19.6, 12.6],
+    "sleepControl": [18.6, 11.0]
+  },
+  "iris": [0.33, 0.66, 1.0],
+  "whiskers": {
+    "color": [0.68, 0.68, 0.68],
+    "width": 0.28,
+    "lines": [
+      [[3.4, 7.4], [0.2, 6.8]], [[3.4, 8.1], [0.2, 8.6]],
+      [[16.6, 7.4], [19.8, 6.8]], [[16.6, 8.1], [19.8, 8.6]]
+    ]
+  },
+  "accessories": { "style": "front" }
+}

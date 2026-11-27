@@ -22,6 +22,9 @@ public struct PetSprite: Codable, Equatable {
     public var legs: Legs
     public var effects: Effects
     public var tail: Tail?
+    /// Iris color for big colored eyes with a slit pupil (cats). Without it eyes are round and black.
+    public var iris: RGBA?
+    public var whiskers: Whiskers?
     /// Headphones (working) and nightcap (sleeping), if the pet wears them.
     public var accessories: Accessories?
 
@@ -71,16 +74,36 @@ public struct PetSprite: Codable, Equatable {
         public var sparkles: [Point]
     }
 
+    /// A tail drawn behind the body.
+    ///
+    /// - `rope`: a thin line with a tuft (`color`, `tipUp`, `tipDown`, `tipRest`, `tipSleep`).
+    /// - `fluffy`: a thick curve with an outline (`outline`, `fill`, `tip`, `swing`, `control`,
+    ///   `sleepTip`, `sleepControl`); the tip moves by `swing × wag`.
     public struct Tail: Codable, Equatable {
-        public enum Style: String, Codable { case rope }
+        public enum Style: String, Codable { case rope, fluffy }
         public var style: Style
         public var base: Point
-        public var color: ColorRef
-        /// Tip while wagging up / down, at rest, and while sleeping.
-        public var tipUp: Point
-        public var tipDown: Point
-        public var tipRest: Point
-        public var tipSleep: Point
+        // rope
+        public var color: ColorRef?
+        public var tipUp: Point?
+        public var tipDown: Point?
+        public var tipRest: Point?
+        public var tipSleep: Point?
+        // fluffy
+        public var outline: ColorRef?
+        public var fill: ColorRef?
+        public var tip: Point?
+        public var swing: Point?
+        public var control: Point?
+        public var sleepTip: Point?
+        public var sleepControl: Point?
+    }
+
+    /// Optional whiskers: straight lines `[[x1, y1], [x2, y2]]`.
+    public struct Whiskers: Codable, Equatable {
+        public var color: RGBA
+        public var width: Double
+        public var lines: [[Point]]
     }
 }
 

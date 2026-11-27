@@ -15,6 +15,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         menuBar = MenuBarController(store: store, focus: { [weak self] id in self?.focusSession(id) })
         touchBar = TouchBarController(store: store, focus: { [weak self] id in self?.focusSession(id) })
+        menuBar.avatarChanged = { [weak self] in
+            guard let self else { return }
+            self.touchBar.avatarChanged()
+            self.menuBar.render(tick: self.tick)
+        }
         poll()
         schedule(every: 1.0) { [weak self] in self?.poll() }
         schedule(every: 0.08) { [weak self] in self?.animate() }

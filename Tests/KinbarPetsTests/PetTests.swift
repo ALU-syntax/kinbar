@@ -36,6 +36,42 @@ final class PetTests: XCTestCase {
         XCTAssertEqual(rhino.displayName(language: "en"), "Rhino (side)")
     }
 
+    func testAllThreePetsShipInMenuOrder() {
+        XCTAssertEqual(library.pets.map(\.id), ["rhino-side", "rhino-front", "cat-white"])
+    }
+
+    func testCatFeatures() throws {
+        let cat = try XCTUnwrap(library.pet(id: "cat-white"))
+        XCTAssertEqual(cat.eyeOrigins.count, 2)
+        XCTAssertEqual(cat.tail?.style, .fluffy)
+        XCTAssertNotNil(cat.iris)
+        XCTAssertEqual(cat.whiskers?.lines.count, 4)
+        var plain = cat
+        plain.iris = nil
+        XCTAssertNotEqual(render(cat, .working, 0).tiffRepresentation, render(plain, .working, 0).tiffRepresentation)
+        plain = cat
+        plain.whiskers = nil
+        XCTAssertNotEqual(render(cat, .waiting, 0).tiffRepresentation, render(plain, .waiting, 0).tiffRepresentation)
+        plain = cat
+        plain.tail = nil
+        XCTAssertNotEqual(render(cat, .sleeping, 0).tiffRepresentation, render(plain, .sleeping, 0).tiffRepresentation)
+    }
+
+    func testFrontRhinoHornSitsOverTheCap() throws {
+        let rhino = try XCTUnwrap(library.pet(id: "rhino-front"))
+        XCTAssertEqual(rhino.accessories, .init(style: .front, onTop: ["H"]))
+        XCTAssertNil(rhino.tail)
+        XCTAssertNil(rhino.effects.dust)
+    }
+
+    func testValidatorChecksTailFieldsPerStyle() throws {
+        var cat = try XCTUnwrap(library.pet(id: "cat-white"))
+        cat.tail?.sleepTip = nil
+        XCTAssertTrue(PetValidator.problems(in: cat).contains { $0.contains("fluffy tail") })
+        cat.tail?.style = .rope
+        XCTAssertTrue(PetValidator.problems(in: cat).contains { $0.contains("rope tail") })
+    }
+
     // MARK: Validator
 
     func validSprite() throws -> PetSprite { try XCTUnwrap(library.pet(id: "rhino-side")) }

@@ -1,0 +1,41 @@
+{
+  "id": "rhino-front",
+  "name": "Rhino (front)",
+  "localizedNames": { "id": "Badak (depan)" },
+  "sortOrder": 20,
+  "map": [
+    "..BB............BB..",
+    "..PBB....HH....BBP..",
+    "...BBBBBHHHHBBBBB...",
+    "..BBBBBHHHHHHBBBBB..",
+    ".BBBBBBBBBBBBBBBBBB.",
+    ".BBBBEEBBBBBBEEBBBB.",
+    ".BBBBEEBBBBBBEEBBBB.",
+    ".BBBKKBMMMMMMBKKBBB.",
+    ".BBBBBMMDMMDMMBBBBB.",
+    "..BBBBBMMMMMMBBBBB..",
+    "...BBBBBBBBBBBBBB...",
+    "....SSSSSSSSSSSS...."
+  ],
+  "palette": {
+    "B": [0.64, 0.67, 0.73],
+    "S": [0.56, 0.59, 0.66],
+    "F": [0.54, 0.57, 0.63],
+    "M": [0.74, 0.76, 0.81],
+    "H": [0.97, 0.91, 0.76],
+    "P": [0.93, 0.64, 0.68],
+    "K": [0.96, 0.58, 0.62, 0.9],
+    "D": [0.27, 0.29, 0.34]
+  },
+  "order": ["B", "S", "F", "M", "H", "P", "K", "D"],
+  "canvas": { "width": 26, "height": 17.5, "offsetX": 3, "offsetY": 4.2 },
+  "legs": { "x": [3.5, 6.2, 11.8, 14.5], "top": 11.4, "length": 1.7, "color": [0.47, 0.50, 0.57], "pad": "D" },
+  "effects": {
+    "exclaim": [9.4, -2.9],
+    "dots": [7.5, -2.3],
+    "z": [18.0, 0.5],
+    "smoke": [9.5, -0.6],
+    "sparkles": [[-1.2, 3.0], [21.2, 0.0], [3.0, -2.2], [21.2, 9.5]]
+  },
+  "accessories": { "style": "front", "onTop": ["H"] }
+}

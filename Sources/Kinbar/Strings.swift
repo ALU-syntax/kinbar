@@ -6,6 +6,7 @@ enum Strings {
     static let noSessions = "No active Claude Code sessions"
     static let quit = "Quit Kinbar"
     static let clearDone = "Mark all as seen"
+    static let avatar = "Avatar"
 
     static func status(_ state: DisplayState) -> String {
         switch state {
