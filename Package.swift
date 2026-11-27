@@ -14,6 +14,6 @@ let package = Package(
         .target(name: "KinbarCore"),
         // The menu bar + Touch Bar app.
         .executableTarget(name: "Kinbar", dependencies: ["KinbarCore"]),
-        .testTarget(name: "KinbarCoreTests", dependencies: ["KinbarCore"]),
+        .testTarget(name: "KinbarCoreTests", dependencies: ["KinbarCore"], resources: [.copy("Fixtures")]),
     ]
 )

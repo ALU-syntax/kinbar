@@ -1,0 +1,1 @@
+{"ts":1795800000,"event":"PreToolUse","payload":{"session_id":"aaaa-working","cwd":"/Users/dev/projects/shop-api","hook_event_name":"PreToolUse","tool_name":"Edit","tool_input":{"file_path":"/Users/dev/projects/shop-api/app/Http/Controllers/OrderController.php","old_string":"a","new_string":"b"}}}
