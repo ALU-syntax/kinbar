@@ -12,6 +12,7 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
     private let focus: (String) -> Void
     private let trayItem = NSCustomTouchBarItem(identifier: trayId)
     private var trayButton: NSButton!
+    private let trayOutline = ProgressOutline()
     private let modalBar = NSTouchBar()
     private let stack = NSStackView()
     private var cards: [String: SessionCard] = [:]
@@ -33,6 +34,7 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
         trayButton.font = .monospacedDigitSystemFont(ofSize: 13, weight: .semibold)
         trayButton.imagePosition = .imageLeading
         trayButton.imageHugsTitle = true
+        trayOutline.attach(to: trayButton)
         trayItem.view = trayButton
 
         guard TouchBarPrivate.isAvailable else { return }
@@ -118,6 +120,9 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
         }
         let bezel = flashOn ? flashColor : Look.idleBezel
         if trayButton.bezelColor != bezel { trayButton.bezelColor = bezel }
+        // Outline while any session works, except while blinking.
+        trayOutline.isHidden = summary.working == 0 || flashing
+        if !trayOutline.isHidden { trayOutline.setPhase(ProgressOutline.phase(tick: tick)) }
 
         // Cards. A per-session offset keeps the avatars from moving in lockstep.
         for s in store.sessions {
@@ -127,7 +132,8 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
             card.update(topText: "\(s.name)  \(ShortDuration.since(s.since))",
                         bottomText: Self.detail(for: s, state: state),
                         image: Avatar.image(state.pose, tick: tick + offset, height: SessionCard.avatarHeight),
-                        tint: Self.tint(for: state))
+                        tint: Self.tint(for: state),
+                        progress: state == .working ? ProgressOutline.phase(tick: tick + offset * 3) : nil)
         }
     }
 

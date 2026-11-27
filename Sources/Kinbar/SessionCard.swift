@@ -15,6 +15,7 @@ final class SessionCard: NSButton {
     private let top = SessionCard.label(size: 11, weight: .semibold, color: .white)
     private let bottom = SessionCard.label(size: 10, weight: .regular, color: NSColor(white: 1, alpha: 0.85))
     private var lastImage: NSImage?
+    private let outline = ProgressOutline()
 
     init(sessionId: String, avatarAspect: CGFloat, target: AnyObject, action: Selector) {
         self.sessionId = sessionId
@@ -41,6 +42,7 @@ final class SessionCard: NSButton {
             row.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -10),
             row.centerYAnchor.constraint(equalTo: centerYAnchor),
         ])
+        outline.attach(to: self)
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
@@ -55,7 +57,10 @@ final class SessionCard: NSButton {
     }
 
     /// Cheap to call every frame: only touches views whose content changed.
-    func update(topText: String, bottomText: String, image: NSImage, tint: NSColor) {
+    /// `progress`: comet position 0…1 while working, `nil` hides the outline.
+    func update(topText: String, bottomText: String, image: NSImage, tint: NSColor, progress: CGFloat?) {
+        outline.isHidden = progress == nil
+        if let progress { outline.setPhase(progress) }
         if top.stringValue != topText { top.stringValue = topText }
         if bottom.stringValue != bottomText { bottom.stringValue = bottomText }
         if image !== lastImage { icon.image = image; lastImage = image }
