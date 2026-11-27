@@ -1,20 +1,40 @@
 import AppKit
 import KinbarCore
 
-final class AppDelegate: NSObject, NSApplicationDelegate {
-    private var statusItem: NSStatusItem!
+let environment = ProcessInfo.processInfo.environment
+let store = SessionStore(stateDirectory: environment["KINBAR_STATE_DIR"].map { URL(fileURLWithPath: $0) })
 
-    func applicationDidFinishLaunching(_ notification: Notification) {
-        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        statusItem.button?.title = Kinbar.name
-        let menu = NSMenu()
-        menu.addItem(withTitle: "Quit \(Kinbar.name)", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
-        statusItem.menu = menu
+// `Kinbar --list` prints the sessions as the menu shows them, then exits (handy for debugging).
+if CommandLine.arguments.contains("--list") {
+    store.refresh()
+    if store.sessions.isEmpty { print(Strings.noSessions) }
+    for s in store.sessions { print(MenuBarController.title(for: s, state: store.display(s))) }
+    exit(0)
+}
+
+// `Kinbar --focus /dev/ttys004` focuses that terminal tab, prints ok/miss, then exits.
+if let i = CommandLine.arguments.firstIndex(of: "--focus"), i + 1 < CommandLine.arguments.count {
+    // Keep the main run loop spinning, as in the app, so Apple event replies are delivered.
+    TerminalFocus.focus(tty: CommandLine.arguments[i + 1]) { found in
+        print(found ? "ok" : "miss")
+        exit(0)
     }
+    RunLoop.main.run()
 }
 
 let app = NSApplication.shared
-let delegate = AppDelegate()
+
+// `Kinbar --dump-menu` builds the real status menu once and prints its items.
+if CommandLine.arguments.contains("--dump-menu") {
+    store.refresh()
+    let controller = MenuBarController(store: store, focus: { _ in })
+    let menu = NSMenu()
+    controller.menuNeedsUpdate(menu)
+    for item in menu.items { print(item.isSeparatorItem ? "---" : item.title + (item.submenu.map { " ▸ " + $0.items.map(\.title).joined(separator: " | ") } ?? "")) }
+    exit(0)
+}
+
+let delegate = AppDelegate(store: store)
 app.delegate = delegate
 app.setActivationPolicy(.accessory)
 app.run()

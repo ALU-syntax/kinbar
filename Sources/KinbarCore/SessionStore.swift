@@ -8,9 +8,11 @@ public final class SessionStore {
     public let tracker = SessionTracker()
     public private(set) var sessions: [Session] = []
 
+    /// - Parameter stateDirectory: overrides `~/.claude/kinbar/` (used by tests and `KINBAR_STATE_DIR`).
     public init(home: URL = FileManager.default.homeDirectoryForCurrentUser,
+                stateDirectory: URL? = nil,
                 processes: ProcessInspecting = SystemProcessInspector()) {
-        hookReader = HookStateReader(directory: Kinbar.stateDirectory(home: home))
+        hookReader = HookStateReader(directory: stateDirectory ?? Kinbar.stateDirectory(home: home))
         registryReader = RegistryReader(directory: Kinbar.registryDirectory(home: home))
         merger = SessionMerger(processes: processes)
     }
