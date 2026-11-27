@@ -61,7 +61,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func focusSession(_ id: String) {
         guard let s = store.session(id: id) else { return }
         store.markSeen(id)
-        if let tty = s.tty { TerminalFocus.focus(tty: tty) }
+        if let tty = s.tty { TerminalFocus.focus(tty: tty, pid: s.pid) }
         menuBar.render(tick: tick)
         touchBar.render(tick: tick)
     }

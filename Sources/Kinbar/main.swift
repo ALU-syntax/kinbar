@@ -19,11 +19,14 @@ if CommandLine.arguments.contains("--pets") {
     exit(0)
 }
 
-// `Kinbar --focus /dev/ttys004` focuses that terminal tab, prints ok/miss, then exits.
+// `Kinbar --focus /dev/ttys004` focuses that terminal tab, prints which terminal handled it
+// (or "miss"), then exits.
 if let i = CommandLine.arguments.firstIndex(of: "--focus"), i + 1 < CommandLine.arguments.count {
-    // Keep the main run loop spinning, as in the app, so Apple event replies are delivered.
-    TerminalFocus.focus(tty: CommandLine.arguments[i + 1]) { found in
-        print(found ? "ok" : "miss")
+    let tty = CommandLine.arguments[i + 1]
+    store.refresh()
+    let pid = store.sessions.first(where: { $0.tty == tty })?.pid
+    TerminalFocus.focus(tty: tty, pid: pid) { focuser in
+        print(focuser.map { "ok (\($0))" } ?? "miss")
         exit(0)
     }
     RunLoop.main.run()
