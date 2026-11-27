@@ -1,0 +1,19 @@
+# SwiftPM / Xcode
+.build/
+.swiftpm/
+build/
+dist/
+DerivedData/
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+Package.resolved
+
+# macOS
+.DS_Store
+
+# Local-only files
+.env
+.env.*
+.claude/settings.local.json
+REBUILD_PROMPT.md
