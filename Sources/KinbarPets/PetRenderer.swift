@@ -5,7 +5,7 @@ import KinbarCore
 ///
 /// The body is filled with one `NSBezierPath` per palette color (the union of that color's
 /// pixels), never pixel by pixel: separate rects leave hairline seams between pixels.
-/// Draw order: tail → legs → body → eyes → effects.
+/// Draw order: tail → legs → body → accessory (+ `onTop` keys again) → eyes → effects.
 public enum PetRenderer {
     /// Animation frame for a pose, from the app's 80 ms tick.
     public static func frameIndex(_ pose: Pose, tick: Int) -> Int {
@@ -34,6 +34,11 @@ public enum PetRenderer {
     // Shared effect colors.
     static let ink = NSColor(white: 0.06, alpha: 1)
     static let gold = NSColor(srgbRed: 1, green: 0.85, blue: 0.35, alpha: 1)
+    static let phoneBand = NSColor(white: 0.16, alpha: 1)
+    static let phoneCup = NSColor(white: 0.22, alpha: 1)
+    static let phoneAccent = NSColor(srgbRed: 0xD9 / 255, green: 0x77 / 255, blue: 0x57 / 255, alpha: 1)
+    static let capColor = NSColor(srgbRed: 0.42, green: 0.53, blue: 0.92, alpha: 1)
+    static let capTrim = NSColor(white: 0.96, alpha: 1)
 
     /// Draws into the current graphics context. `rect` must be in a flipped (top-left origin) view.
     public static func draw(_ sp: PetSprite, pose: Pose, frame f: Int, in rect: NSRect) {
@@ -83,7 +88,48 @@ public enum PetRenderer {
         var wag: CGFloat = 0           // -1…1 tail swing
         var tailDown = false
         var effects: [() -> Void] = []
+        var accessory: (() -> Void)?
         let fx = sp.effects
+
+        let headphones: (PetSprite.Accessories.Style) -> Void = { style in
+            switch style {
+            case .side:
+                line([(10.6, 3.8), (10.2, 1.6), (11.0, 1.0), (12.6, 1.4)], phoneBand, 0.75)
+                oval(9.2, 3.3, 2.6, 3.2, phoneCup)
+                oval(9.8, 4.0, 1.4, 1.8, phoneAccent)
+            case .front:
+                let band = NSBezierPath()
+                band.move(to: pt(1.0, 5.8))
+                band.curve(to: pt(19.0, 5.8), controlPoint1: pt(0.6, -3.2), controlPoint2: pt(19.4, -3.2))
+                band.lineWidth = 0.8 * p; band.lineCapStyle = .round
+                phoneBand.setStroke(); band.stroke()
+                for x: CGFloat in [-0.3, 18.3] {
+                    oval(x, 4.4, 2.0, 3.6, phoneCup)
+                    oval(x + 0.45, 5.2, 1.1, 2.0, phoneAccent)
+                }
+            }
+        }
+        let nightcap: (PetSprite.Accessories.Style) -> Void = { style in
+            let cap = NSBezierPath()
+            switch style {
+            case .side:
+                cap.move(to: pt(6.4, 2.5))
+                cap.curve(to: pt(3.0, 0.6), controlPoint1: pt(6.8, -0.8), controlPoint2: pt(4.6, -1.4))
+                cap.curve(to: pt(13.6, 2.5), controlPoint1: pt(5.8, -2.4), controlPoint2: pt(12.6, -1.2))
+                cap.close()
+                capColor.setFill(); cap.fill()
+                box(6.0, 1.9, 7.9, 1.0, capTrim)
+                oval(2.0, -0.2, 1.9, 1.9, capTrim)
+            case .front:
+                cap.move(to: pt(4.0, 2.6))
+                cap.curve(to: pt(19.4, 1.4), controlPoint1: pt(5.0, -2.8), controlPoint2: pt(14.5, -3.4))
+                cap.curve(to: pt(16.0, 2.6), controlPoint1: pt(18.0, 0.6), controlPoint2: pt(16.6, 1.4))
+                cap.close()
+                capColor.setFill(); cap.fill()
+                box(3.6, 1.9, 12.8, 1.0, capTrim)
+                oval(18.6, 0.5, 1.9, 1.9, capTrim)
+            }
+        }
         let isSideView = fx.dust != nil
 
         switch pose {
@@ -94,6 +140,7 @@ public enum PetRenderer {
             legH = legLift.map { CGFloat(sp.legs.length) - $0 * 0.6 }
             eye = .open(look: isSideView && f >= 4 ? 0.35 : 0)
             wag = s % 2 == 0 ? 1 : -1
+            if let style = sp.accessories?.style { accessory = { headphones(style) } }
             let dots = f % 4
             effects.append {
                 fixed {
@@ -143,6 +190,7 @@ public enum PetRenderer {
             eye = .closed
             tailDown = true
             if pose == .sleeping {
+                if let style = sp.accessories?.style { accessory = { nightcap(style) } }
                 effects.append {
                     fixed {
                         for k in 0..<2 {
@@ -200,7 +248,15 @@ public enum PetRenderer {
             color(c).setFill(); path.fill()
         }
 
-        // 4. Eyes.
+        // 4. Accessory, then any keys that must sit in front of it (a horn through the cap).
+        if let accessory {
+            accessory()
+            for key in sp.accessories?.onTop ?? [] {
+                if let path = paths[key], let c = sp.palette[key] { color(c).setFill(); path.fill() }
+            }
+        }
+
+        // 5. Eyes.
         for e in sp.eyeOrigins {
             let ex = CGFloat(e.x), ey = CGFloat(e.y)
             switch eye {
@@ -218,7 +274,7 @@ public enum PetRenderer {
             }
         }
 
-        // 5. Effects.
+        // 6. Effects.
         effects.forEach { $0() }
     }
 }

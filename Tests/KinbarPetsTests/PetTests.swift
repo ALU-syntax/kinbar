@@ -169,6 +169,29 @@ final class PetTests: XCTestCase {
         XCTAssertNotEqual(render(rhino, .done, 6).tiffRepresentation, render(rhino, .done, 0).tiffRepresentation)
     }
 
+    func testAccessoriesAppearOnlyInTheirPoses() throws {
+        let rhino = try validSprite()
+        var bare = rhino
+        bare.accessories = nil
+        XCTAssertNotEqual(render(rhino, .working, 0).tiffRepresentation, render(bare, .working, 0).tiffRepresentation,
+                          "headphones while working")
+        XCTAssertNotEqual(render(rhino, .sleeping, 0).tiffRepresentation, render(bare, .sleeping, 0).tiffRepresentation,
+                          "nightcap while sleeping")
+        XCTAssertEqual(render(rhino, .waiting, 0).tiffRepresentation, render(bare, .waiting, 0).tiffRepresentation)
+        XCTAssertEqual(render(rhino, .empty, 0).tiffRepresentation, render(bare, .empty, 0).tiffRepresentation,
+                       "no accessories without sessions")
+    }
+
+    func testFrontAccessoriesAndOnTopKeys() throws {
+        var rhino = try validSprite()
+        rhino.accessories = .init(style: .front, onTop: nil)
+        let capped = render(rhino, .sleeping, 0).tiffRepresentation
+        rhino.accessories = .init(style: .front, onTop: ["H"])
+        XCTAssertNotEqual(capped, render(rhino, .sleeping, 0).tiffRepresentation, "horn is redrawn over the cap")
+        rhino.accessories = .init(style: .front, onTop: ["Z"])
+        XCTAssertTrue(PetValidator.problems(in: rhino).contains { $0.contains("accessories.onTop") })
+    }
+
     func testImageCacheReusesImages() throws {
         let rhino = try validSprite()
         let cache = PetImageCache()

@@ -22,6 +22,21 @@ public struct PetSprite: Codable, Equatable {
     public var legs: Legs
     public var effects: Effects
     public var tail: Tail?
+    /// Headphones (working) and nightcap (sleeping), if the pet wears them.
+    public var accessories: Accessories?
+
+    /// Accessory geometry is built into the renderer for two head shapes.
+    public struct Accessories: Codable, Equatable {
+        public enum Style: String, Codable {
+            /// Head seen from the side, facing right (e.g. the side-view rhino).
+            case side
+            /// Head seen from the front, about 20 px wide.
+            case front
+        }
+        public var style: Style
+        /// Palette keys redrawn in front of the accessory (e.g. a horn poking through the cap).
+        public var onTop: [String]?
+    }
 
     public struct Canvas: Codable, Equatable {
         public var width: Double

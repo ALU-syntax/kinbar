@@ -45,5 +45,6 @@
     "tipDown": [-0.6, 6.2],
     "tipRest": [-0.4, 5.2],
     "tipSleep": [-0.6, 6.4]
-  }
+  },
+  "accessories": { "style": "side" }
 }

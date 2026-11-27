@@ -75,6 +75,9 @@ public enum PetValidator {
         check(e.dots.x + c.offsetX + 5 <= c.width, "effects.dots needs room for three dots")
         check(e.z.x + c.offsetX + 4.5 <= c.width, "effects.z needs room to float right (4.5 px incl. stroke)")
 
+        for key in s.accessories?.onTop ?? [] {
+            check(s.palette[key] != nil, "accessories.onTop lists \"\(key)\", which is not in the palette")
+        }
         if let t = s.tail {
             check(t.color.resolve(in: s.palette) != nil, "tail.color refers to an unknown palette key")
         }
