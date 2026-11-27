@@ -14,8 +14,12 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
     private var trayButton: NSButton!
     private let modalBar = NSTouchBar()
     private let stack = NSStackView()
-    private var cards: [String: NSButton] = [:]
+    private var cards: [String: SessionCard] = [:]
     private var layoutKey: String?
+    private var lastTrayKey: String?
+    private var lastTrayImage: NSImage?
+    private var flashUntil = Date.distantPast
+    private var flashColor = Look.doneBezelFlash
 
     init(store: SessionStore, focus: @escaping (String) -> Void) {
         self.store = store
@@ -66,29 +70,80 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
             stack.addArrangedSubview(NSTextField(labelWithString: Strings.noSessions))
         }
         for s in store.sessions {
-            let card = NSButton(title: s.name, target: self, action: #selector(tapCard(_:)))
-            card.identifier = NSUserInterfaceItemIdentifier(s.id)
+            let card = SessionCard(sessionId: s.id, avatarAspect: Avatar.aspect, target: self, action: #selector(tapCard(_:)))
             cards[s.id] = card
             stack.addArrangedSubview(card)
         }
     }
 
+    /// Blinks the Control Strip button for 4 seconds (green: finished, red: needs input).
+    func flash(needsInput: Bool) {
+        flashColor = needsInput ? Look.waitFlash : Look.doneBezelFlash
+        flashUntil = Date().addingTimeInterval(4)
+    }
+
     func render(tick: Int) {
         let summary = store.summary
-        let title = summary.countText.isEmpty ? Kinbar.name : summary.countText
-        if trayButton.title != title { trayButton.title = title }
+        let flashing = Date() < flashUntil
+        let flashOn = flashing && (tick / 4) % 2 == 0
+
+        // Control Strip: avatar + coloured counts (white while blinking).
+        let image = Avatar.image(summary.pose, tick: tick, height: SessionCard.avatarHeight)
+        if image !== lastTrayImage { trayButton.image = image; lastTrayImage = image }
+        let trayKey = summary.countText + (flashOn ? "#on" : "")
+        if trayKey != lastTrayKey {
+            lastTrayKey = trayKey
+            let title = NSMutableAttributedString()
+            for (i, part) in summary.countParts.enumerated() {
+                let color: NSColor
+                switch part.kind {
+                case .working: color = Look.coral
+                case .needsInput: color = Look.waitText
+                case .done: color = Look.doneText
+                }
+                title.append(NSAttributedString(string: (i > 0 ? " " : "") + part.text, attributes: [
+                    .foregroundColor: flashOn ? NSColor.white : color,
+                    .font: NSFont.monospacedDigitSystemFont(ofSize: 13, weight: .bold),
+                ]))
+            }
+            trayButton.attributedTitle = title
+            trayButton.imagePosition = title.length == 0 ? .imageOnly : .imageLeading
+        }
+        let bezel = flashOn ? flashColor : Look.idleBezel
+        if trayButton.bezelColor != bezel { trayButton.bezelColor = bezel }
+
+        // Cards. A per-session offset keeps the avatars from moving in lockstep.
         for s in store.sessions {
             guard let card = cards[s.id] else { continue }
-            let title = "\(s.name)  \(ShortDuration.since(s.since))"
-            if card.title != title { card.title = title }
+            let state = store.display(s)
+            let offset = Int(s.pid ?? 0) % 7
+            card.update(topText: "\(s.name)  \(ShortDuration.since(s.since))",
+                        bottomText: Self.detail(for: s, state: state),
+                        image: Avatar.image(state.pose, tick: tick + offset, height: SessionCard.avatarHeight),
+                        tint: Self.tint(for: state))
+        }
+    }
+
+    static func detail(for s: Session, state: DisplayState) -> String {
+        switch state {
+        case .working, .waiting, .error: return s.activity ?? Strings.status(state)
+        case .done: return "✓ " + Strings.status(.done)
+        case .idle: return Strings.status(.idle)
+        }
+    }
+
+    static func tint(for state: DisplayState) -> NSColor {
+        switch state {
+        case .waiting, .error: return Look.waitBezel
+        case .done: return Look.doneBezel
+        case .working, .idle: return Look.idleBezel
         }
     }
 
     // MARK: Actions
 
-    @objc private func tapCard(_ sender: NSButton) {
-        guard let id = sender.identifier?.rawValue else { return }
-        focus(id)
+    @objc private func tapCard(_ sender: SessionCard) {
+        focus(sender.sessionId)   // focuses the terminal tab and marks the session seen
         closeModal()
     }
 
@@ -136,4 +191,10 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
 enum Look {
     static let coral = NSColor(srgbRed: 0xD9 / 255, green: 0x77 / 255, blue: 0x57 / 255, alpha: 1)
     static let idleBezel = NSColor(white: 0.20, alpha: 1)
+    static let waitBezel = NSColor(srgbRed: 0.42, green: 0.11, blue: 0.11, alpha: 1)
+    static let doneBezel = NSColor(srgbRed: 0.10, green: 0.32, blue: 0.17, alpha: 1)
+    static let waitText = NSColor.systemRed
+    static let doneText = NSColor.systemGreen
+    static let waitFlash = NSColor.systemRed
+    static let doneBezelFlash = NSColor.systemGreen
 }

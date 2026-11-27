@@ -44,7 +44,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func poll() {
-        store.refresh()
+        let changes = store.refresh()
+        if !changes.finished.isEmpty { touchBar.flash(needsInput: false) }
+        if !changes.needsInput.isEmpty { touchBar.flash(needsInput: true) }
         touchBar.rebuildCardsIfNeeded()
         touchBar.render(tick: tick)
         menuBar.render()
