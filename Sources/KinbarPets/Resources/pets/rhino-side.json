@@ -1,0 +1,49 @@
+{
+  "id": "rhino-side",
+  "name": "Rhino (side)",
+  "localizedNames": { "id": "Badak (samping)" },
+  "sortOrder": 10,
+  "map": [
+    "........BB........H.",
+    "........PB.......HH.",
+    "......BBBBBBBBBBHHH.",
+    ".....BBBBBBBBBBBBBB.",
+    "..BBBBBFBBBBBBBBBBB.",
+    "..BBBBBFBBBBBEEBBBBB",
+    ".BBBBBBFBBBBBEEBBBBD",
+    ".BBBBBBFBBBBBBBKKBBB",
+    ".SSSSSSSBBBBBBBBBBB.",
+    "..SSSSSSSBBBBBBBBB..",
+    "...SSSSS..BBBBBB...."
+  ],
+  "palette": {
+    "B": [0.64, 0.67, 0.73],
+    "S": [0.56, 0.59, 0.66],
+    "F": [0.54, 0.57, 0.63],
+    "M": [0.74, 0.76, 0.81],
+    "H": [0.97, 0.91, 0.76],
+    "P": [0.93, 0.64, 0.68],
+    "K": [0.96, 0.58, 0.62, 0.9],
+    "D": [0.27, 0.29, 0.34]
+  },
+  "order": ["B", "S", "F", "M", "H", "P", "K", "D"],
+  "canvas": { "width": 27.5, "height": 17, "offsetX": 3, "offsetY": 4.6 },
+  "legs": { "x": [2.5, 5.5, 10.5, 13.5], "top": 10.4, "length": 1.8, "color": [0.47, 0.50, 0.57], "pad": "D" },
+  "effects": {
+    "exclaim": [11.4, -2.5],
+    "dots": [10, -1.4],
+    "z": [19.9, 1.2],
+    "smoke": [11, 0.6],
+    "dust": [1.0, 11.4],
+    "sparkles": [[-1.2, 2.5], [21.5, -1.5], [5.5, -2.2], [21.8, 6.5]]
+  },
+  "tail": {
+    "style": "rope",
+    "base": [1.6, 5.4],
+    "color": "D",
+    "tipUp": [-0.3, 3.8],
+    "tipDown": [-0.6, 6.2],
+    "tipRest": [-0.4, 5.2],
+    "tipSleep": [-0.6, 6.4]
+  }
+}

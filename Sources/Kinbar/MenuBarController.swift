@@ -7,6 +7,8 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     private let focus: (String) -> Void
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private var lastTitle: String?
+    private var lastImage: NSImage?
+    static let avatarHeight: CGFloat = 20
 
     init(store: SessionStore, focus: @escaping (String) -> Void) {
         self.store = store
@@ -18,9 +20,17 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         statusItem.button?.toolTip = Strings.appTagline
     }
 
-    func render() {
-        let counts = store.summary.countText
-        let title = counts.isEmpty ? Kinbar.name : "\(Kinbar.name) \(counts)"
+    /// Avatar (same animation as the Touch Bar) followed by the counts.
+    func render(tick: Int) {
+        let summary = store.summary
+        let image = Avatar.image(summary.pose, tick: tick, height: Self.avatarHeight)
+        if image !== lastImage {
+            lastImage = image
+            statusItem.button?.image = image
+            statusItem.button?.imagePosition = .imageLeading
+        }
+        let counts = summary.countText
+        let title = counts.isEmpty ? "" : " " + counts
         if title != lastTitle {
             lastTitle = title
             statusItem.button?.title = title

@@ -12,6 +12,13 @@ if CommandLine.arguments.contains("--list") {
     exit(0)
 }
 
+// `Kinbar --pets` lists the pets that loaded (and any file that failed validation).
+if CommandLine.arguments.contains("--pets") {
+    for pet in Avatar.library.pets { print("\(pet.id)\t\(pet.name)") }
+    for (file, error) in Avatar.library.errors { print("error: \(file): \(error)") }
+    exit(0)
+}
+
 // `Kinbar --focus /dev/ttys004` focuses that terminal tab, prints ok/miss, then exits.
 if let i = CommandLine.arguments.firstIndex(of: "--focus"), i + 1 < CommandLine.arguments.count {
     // Keep the main run loop spinning, as in the app, so Apple event replies are delivered.

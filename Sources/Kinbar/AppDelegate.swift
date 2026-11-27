@@ -49,7 +49,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if !changes.needsInput.isEmpty { touchBar.flash(needsInput: true) }
         touchBar.rebuildCardsIfNeeded()
         touchBar.render(tick: tick)
-        menuBar.render()
+        menuBar.render(tick: tick)
     }
 
     /// Brings the session's terminal tab to the front and clears its "done" badge.
@@ -57,7 +57,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard let s = store.session(id: id) else { return }
         store.markSeen(id)
         if let tty = s.tty { TerminalFocus.focus(tty: tty) }
-        menuBar.render()
+        menuBar.render(tick: tick)
         touchBar.render(tick: tick)
     }
 }
