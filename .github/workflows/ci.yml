@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    name: Build and test
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Swift version
+        run: swift --version
+
+      - name: Build
+        run: swift build
+
+      - name: Test
+        run: swift test
+
+      - name: Hook script tests
+        run: scripts/test-hook.sh
+
+      - name: Universal app bundle
+        run: |
+          scripts/bundle.sh
+          lipo -archs build/Kinbar.app/Contents/MacOS/Kinbar | grep -q arm64
+          lipo -archs build/Kinbar.app/Contents/MacOS/Kinbar | grep -q x86_64
+          codesign --verify build/Kinbar.app
+          build/Kinbar.app/Contents/MacOS/Kinbar --pets
