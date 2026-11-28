@@ -1,0 +1,45 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Start two Claude Code sessions in iTerm2
+        2. …
+    validations:
+      required: true
+  - type: input
+    id: kinbar
+    attributes:
+      label: Kinbar version
+      placeholder: "0.1.0 (defaults read /Applications/Kinbar.app/Contents/Info CFBundleShortVersionString)"
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version and Mac model
+      placeholder: "macOS 14.3, MacBook Pro 16-inch 2019 (Touch Bar)"
+    validations:
+      required: true
+  - type: input
+    id: terminal
+    attributes:
+      label: Terminal
+      placeholder: "iTerm2 3.5, tmux 3.4, VS Code, …"
+  - type: textarea
+    id: list
+    attributes:
+      label: Output of `Kinbar --list`
+      description: Run `/Applications/Kinbar.app/Contents/MacOS/Kinbar --list` and paste the output (remove anything private).
+      render: text

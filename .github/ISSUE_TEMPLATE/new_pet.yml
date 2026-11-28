@@ -1,0 +1,23 @@
+name: New pet
+description: Propose a new pixel pet
+labels: [pet, good first issue]
+body:
+  - type: input
+    id: animal
+    attributes:
+      label: Animal and view
+      placeholder: "Capybara (side view)"
+    validations:
+      required: true
+  - type: textarea
+    id: sketch
+    attributes:
+      label: Sketch or pixel map
+      description: An image, or a draft of the `map` rows. Original designs only.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I read "Add a pet" in CONTRIBUTING.md
+        - label: This design is my own (no copyrighted characters or mascots)

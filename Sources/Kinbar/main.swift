@@ -3,7 +3,12 @@ import KinbarCore
 
 L10n.install()
 let environment = ProcessInfo.processInfo.environment
-let store = SessionStore(stateDirectory: environment["KINBAR_STATE_DIR"].map { URL(fileURLWithPath: $0) })
+// KINBAR_HOME replaces the home folder (both ~/.claude/kinbar and ~/.claude/sessions), for demos;
+// KINBAR_STATE_DIR replaces only the hook state directory.
+let store = SessionStore(
+    home: environment["KINBAR_HOME"].map { URL(fileURLWithPath: $0, isDirectory: true) }
+        ?? FileManager.default.homeDirectoryForCurrentUser,
+    stateDirectory: environment["KINBAR_STATE_DIR"].map { URL(fileURLWithPath: $0) })
 
 // `Kinbar --list` prints the sessions as the menu shows them, then exits (handy for debugging).
 if CommandLine.arguments.contains("--list") {
