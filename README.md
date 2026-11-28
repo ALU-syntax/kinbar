@@ -51,9 +51,30 @@ brew install --cask alu-syntax/tap/kinbar
 Or download `Kinbar-<version>.zip` from [Releases](https://github.com/ALU-syntax/kinbar/releases),
 unzip it and move `Kinbar.app` to `/Applications`.
 
-> Releases are ad-hoc signed until Kinbar has a Developer ID. The first time, macOS may refuse to
-> open it: right-click `Kinbar.app` → **Open**, or allow it under *System Settings → Privacy &
-> Security*.
+#### First launch: "Apple cannot check it for malicious software"
+
+Kinbar is not notarized by Apple yet (that needs a paid Apple Developer ID, which is planned).
+Because of that, the first time you open it macOS blocks it with:
+
+> “Kinbar” can’t be opened because Apple cannot check it for malicious software.
+
+The app is fine; macOS only needs your OK once per version. Use **one** of these:
+
+1. **Finder:** open *Applications*, **right-click** (or Control-click) **Kinbar** → **Open**, then
+   click **Open** again in the dialog.
+2. **System Settings:** try to open Kinbar once, then go to *System Settings → Privacy & Security*,
+   scroll down to *“Kinbar” was blocked…* and click **Open Anyway**.
+3. **Terminal:** remove the download quarantine flag, then open it:
+
+   ```sh
+   xattr -dr com.apple.quarantine /Applications/Kinbar.app
+   open /Applications/Kinbar.app
+   ```
+
+After that, Kinbar opens normally. Each new version is a new download, so until releases are
+notarized you need to do this once more after updating (e.g. after `brew upgrade`). If you would rather check
+what you run, every release lists the SHA-256 of its zip, and you can always
+[build Kinbar from source](#build-from-source).
 
 ### 2. The Claude Code plugin
 
