@@ -68,6 +68,12 @@ In Claude Code:
 (On recent Claude Code versions `/plugin install kinbar --marketplace ALU-syntax/kinbar` does both
 in one step.) Running sessions start reporting after their next prompt.
 
+> **Installed only the app (e.g. with Homebrew)?** Kinbar notices that the plugin is missing and
+> shows **⚠️ Set Up the Claude Code Plugin…** at the top of its menu. It explains what the plugin is
+> for and, only if you click **Install Plugin**, runs the two commands above with the `claude` CLI
+> (or copies them for you to paste). Without the plugin Kinbar still lists your sessions, but only
+> as busy or idle, without the live activity, permission prompts or errors.
+
 The first time you jump to a tab, macOS asks whether Kinbar may control iTerm2 or Terminal; this
 is what lets it select the right tab.
 

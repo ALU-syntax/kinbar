@@ -19,5 +19,8 @@ All notable changes to Kinbar are documented here. The format is based on
 - Jump-to-tab support for iTerm2, Terminal.app, WezTerm, kitty and tmux, plus activating the app
   that owns the session in any other terminal.
 - English and Bahasa Indonesia localization.
+- In-app plugin setup: when the Claude Code plugin is missing, the menu offers to install it with
+  the `claude` CLI (after asking) or to copy the commands; once installed it notes that running
+  sessions report after their next prompt.
 - CI, a release workflow (universal zip, checksum, optional signing and notarization) and a
   Homebrew cask template.

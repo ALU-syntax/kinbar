@@ -39,6 +39,29 @@ enum Strings {
     static var quit: String { L10n.tr("menu.quit", "Quit Kinbar") }
     static var avatar: String { L10n.tr("menu.avatar", "Avatar") }
     static var clearDone: String { L10n.tr("touchbar.clearDone", "Mark all as seen") }
+    static var cancel: String { L10n.tr("common.cancel", "Cancel") }
+
+    // Plugin setup
+    static var setupMenuItem: String { L10n.tr("setup.menuItem", "⚠️ Set Up the Claude Code Plugin…") }
+    static var setupWaiting: String { L10n.tr("setup.waiting", "Plugin installed — sessions report after their next prompt") }
+    static var setupTitle: String { L10n.tr("setup.title", "Set up the Kinbar plugin for Claude Code") }
+    static var setupMessage: String {
+        L10n.tr("setup.message", "Kinbar learns what each session is doing (editing a file, running tests, waiting for permission) from a small Claude Code plugin. Without it, Kinbar only shows whether a session is busy or idle.\n\nKinbar can install it for you with the claude command line tool, or you can paste these commands into Claude Code:")
+    }
+    static var setupInstall: String { L10n.tr("setup.install", "Install Plugin") }
+    static var setupCopy: String { L10n.tr("setup.copy", "Copy Commands") }
+    static var setupDoneTitle: String { L10n.tr("setup.doneTitle", "Plugin installed") }
+    static var setupDoneMessage: String {
+        L10n.tr("setup.doneMessage", "Running Claude Code sessions start reporting after their next prompt. New sessions report right away.")
+    }
+    static var setupFailedTitle: String { L10n.tr("setup.failedTitle", "Could not install the plugin") }
+    static var setupFailedMessage: String {
+        L10n.tr("setup.failedMessage", "The commands were copied to the clipboard; paste them into Claude Code instead. Details:")
+    }
+    static var setupNoCLITitle: String { L10n.tr("setup.noCLITitle", "Claude Code command line tool not found") }
+    static var setupNoCLIMessage: String {
+        L10n.tr("setup.noCLIMessage", "The setup commands were copied to the clipboard. Paste them into Claude Code to install the plugin.")
+    }
 
     static func status(_ state: DisplayState) -> String {
         switch state {

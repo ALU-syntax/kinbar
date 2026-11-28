@@ -51,6 +51,20 @@ final class MenuBarController: NSObject, NSMenuDelegate {
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
+        // Without the plugin Kinbar only sees a coarse status; say so up front.
+        switch store.pluginSetupState() {
+        case .missing:
+            let setup = NSMenuItem(title: Strings.setupMenuItem, action: #selector(setUpPlugin), keyEquivalent: "")
+            setup.target = self
+            setup.toolTip = Strings.setupMessage
+            menu.addItem(setup)
+            menu.addItem(.separator())
+        case .installedWaiting where !store.sessions.isEmpty:
+            menu.addItem(NSMenuItem(title: Strings.setupWaiting, action: nil, keyEquivalent: ""))
+            menu.addItem(.separator())
+        default:
+            break
+        }
         for s in store.sessions {
             let item = NSMenuItem(title: Self.title(for: s, state: store.display(s)),
                                   action: #selector(pickSession(_:)), keyEquivalent: "")
@@ -79,6 +93,10 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         menu.addItem(avatarItem)
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: Strings.quit, action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+    }
+
+    @objc private func setUpPlugin() {
+        PluginSetupPrompt.show()
     }
 
     @objc private func pickAvatar(_ item: NSMenuItem) {

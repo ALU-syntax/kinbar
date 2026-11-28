@@ -35,3 +35,20 @@
 "activity.todos" = "Update todos";
 "activity.skill" = "Skill %@";
 "activity.asking" = "Asking you";
+
+/* Common */
+"common.cancel" = "Cancel";
+
+/* Plugin setup (shown when the Claude Code plugin is not installed) */
+"setup.menuItem" = "⚠️ Set Up the Claude Code Plugin…";
+"setup.waiting" = "Plugin installed — sessions report after their next prompt";
+"setup.title" = "Set up the Kinbar plugin for Claude Code";
+"setup.message" = "Kinbar learns what each session is doing (editing a file, running tests, waiting for permission) from a small Claude Code plugin. Without it, Kinbar only shows whether a session is busy or idle.\n\nKinbar can install it for you with the claude command line tool, or you can paste these commands into Claude Code:";
+"setup.install" = "Install Plugin";
+"setup.copy" = "Copy Commands";
+"setup.doneTitle" = "Plugin installed";
+"setup.doneMessage" = "Running Claude Code sessions start reporting after their next prompt. New sessions report right away.";
+"setup.failedTitle" = "Could not install the plugin";
+"setup.failedMessage" = "The commands were copied to the clipboard; paste them into Claude Code instead. Details:";
+"setup.noCLITitle" = "Claude Code command line tool not found";
+"setup.noCLIMessage" = "The setup commands were copied to the clipboard. Paste them into Claude Code to install the plugin.";

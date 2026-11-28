@@ -24,7 +24,8 @@ cask "kinbar" do
   ]
 
   caveats <<~EOS
-    Kinbar reads session state written by its Claude Code plugin. Install it from Claude Code:
+    Kinbar reads session state written by its Claude Code plugin. Open Kinbar and choose
+    "Set Up the Claude Code Plugin…" in its menu, or run in Claude Code:
       /plugin marketplace add ALU-syntax/kinbar
       /plugin install kinbar@kinbar
   EOS

@@ -38,7 +38,24 @@ public protocol FocusEnvironment {
 
 /// Real command runner backed by `Process`, with a timeout so a hung CLI never blocks focusing.
 public struct ProcessCommandRunner: CommandRunning {
-    public init() {}
+    /// Also capture stderr (for showing error messages to the user).
+    public var includeErrorOutput: Bool
+    /// Extra environment variables, merged over the app's own environment.
+    public var environment: [String: String]
+
+    public init(includeErrorOutput: Bool = false, environment: [String: String] = [:]) {
+        self.includeErrorOutput = includeErrorOutput
+        self.environment = environment
+    }
+
+    /// A PATH with the usual tool locations, since GUI apps start with a minimal one.
+    public static func toolPath(home: String = NSHomeDirectory()) -> String {
+        let base = ProcessInfo.processInfo.environment["PATH"] ?? ""
+        let extra = ["\(home)/.local/bin", "/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin"]
+        return (extra + base.split(separator: ":").map(String.init)).reduce(into: [String]()) { out, dir in
+            if !dir.isEmpty && !out.contains(dir) { out.append(dir) }
+        }.joined(separator: ":")
+    }
 
     public func run(_ executable: String, _ arguments: [String], timeout: TimeInterval) -> CommandResult? {
         let p = Process()
@@ -46,7 +63,10 @@ public struct ProcessCommandRunner: CommandRunning {
         p.arguments = arguments
         let out = Pipe()
         p.standardOutput = out
-        p.standardError = FileHandle.nullDevice
+        p.standardError = includeErrorOutput ? out : FileHandle.nullDevice
+        if !environment.isEmpty {
+            p.environment = ProcessInfo.processInfo.environment.merging(environment) { $1 }
+        }
         p.standardInput = FileHandle.nullDevice
         do { try p.run() } catch { return nil }
         // Read concurrently so a large output cannot fill the pipe and deadlock.

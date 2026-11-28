@@ -39,6 +39,7 @@ final class LocalizationTests: XCTestCase {
             for m in regex.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
                 let key = (text as NSString).substring(with: m.range(at: 1))
                 let english = (text as NSString).substring(with: m.range(at: 2)).replacingOccurrences(of: "\\\"", with: "\"")
+                    .replacingOccurrences(of: "\\n", with: "\n")
                 used[key] = english
             }
         }

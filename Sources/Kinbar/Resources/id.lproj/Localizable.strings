@@ -35,3 +35,20 @@
 "activity.todos" = "Perbarui todo";
 "activity.skill" = "Skill %@";
 "activity.asking" = "Bertanya ke kamu";
+
+/* Umum */
+"common.cancel" = "Batal";
+
+/* Penyiapan plugin (muncul bila plugin Claude Code belum terpasang) */
+"setup.menuItem" = "⚠️ Siapkan Plugin Claude Code…";
+"setup.waiting" = "Plugin terpasang — sesi melapor setelah prompt berikutnya";
+"setup.title" = "Siapkan plugin Kinbar untuk Claude Code";
+"setup.message" = "Kinbar mengetahui apa yang sedang dikerjakan tiap sesi (mengedit file, menjalankan test, menunggu izin) dari sebuah plugin kecil Claude Code. Tanpa plugin itu, Kinbar hanya menampilkan apakah sesi sedang sibuk atau diam.\n\nKinbar bisa memasangnya untuk kamu lewat command line claude, atau tempel perintah berikut di Claude Code:";
+"setup.install" = "Pasang Plugin";
+"setup.copy" = "Salin Perintah";
+"setup.doneTitle" = "Plugin terpasang";
+"setup.doneMessage" = "Sesi Claude Code yang sedang berjalan mulai melapor setelah prompt berikutnya. Sesi baru langsung melapor.";
+"setup.failedTitle" = "Plugin gagal dipasang";
+"setup.failedMessage" = "Perintahnya sudah disalin ke clipboard; tempel di Claude Code sebagai gantinya. Detail:";
+"setup.noCLITitle" = "Command line Claude Code tidak ditemukan";
+"setup.noCLIMessage" = "Perintah penyiapan sudah disalin ke clipboard. Tempel di Claude Code untuk memasang plugin.";

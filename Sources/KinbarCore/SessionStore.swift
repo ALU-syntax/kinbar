@@ -7,11 +7,15 @@ public final class SessionStore {
     public var merger: SessionMerger
     public let tracker = SessionTracker()
     public private(set) var sessions: [Session] = []
+    /// True once the Kinbar hook has written any state (i.e. the plugin is working).
+    public private(set) var hasHookData = false
+    private let home: URL
 
     /// - Parameter stateDirectory: overrides `~/.claude/kinbar/` (used by tests and `KINBAR_STATE_DIR`).
     public init(home: URL = FileManager.default.homeDirectoryForCurrentUser,
                 stateDirectory: URL? = nil,
                 processes: ProcessInspecting = SystemProcessInspector()) {
+        self.home = home
         hookReader = HookStateReader(directory: stateDirectory ?? Kinbar.stateDirectory(home: home))
         registryReader = RegistryReader(directory: Kinbar.registryDirectory(home: home))
         merger = SessionMerger(processes: processes)
@@ -19,7 +23,9 @@ public final class SessionStore {
 
     @discardableResult
     public func refresh(now: Date = Date()) -> SessionChanges {
-        sessions = merger.merge(hooks: hookReader.read(), registry: registryReader.read(), now: now)
+        let hooks = hookReader.read()
+        hasHookData = !hooks.isEmpty
+        sessions = merger.merge(hooks: hooks, registry: registryReader.read(), now: now)
         return tracker.update(sessions)
     }
 
@@ -31,6 +37,12 @@ public final class SessionStore {
 
     public var summary: SessionSummary {
         SessionSummary(states: sessions.map(display))
+    }
+
+    /// Whether the plugin is set up. Reads a small Claude Code file, so call it when needed
+    /// (e.g. when the menu opens), not every frame.
+    public func pluginSetupState() -> PluginSetupState {
+        PluginSetup.state(hasHookData: hasHookData, pluginInstalled: hasHookData || PluginSetup.isInstalled(home: home))
     }
 
     public func markSeen(_ id: String) { tracker.markSeen(id) }
